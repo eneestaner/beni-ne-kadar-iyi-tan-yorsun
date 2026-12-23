@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Beni Ne Kadar Tanıyorsun? 🤍</title>
+  <style>
+    :root {
+      --bg: #fff5f7;
+      --card: #ffffff;
+      --primary: #e11d48;
+      --primary-hover: #be123c;
+      --text: #2d1b24;
+      --muted: #7f5a68;
+      --border: #f3d5df;
+      --soft: #fff0f3;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: radial-gradient(circle at top, #ffe4ec 0%, var(--bg) 60%);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .card {
+      width: 100%;
+      max-width: 520px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      padding: 32px 28px;
+      box-shadow: 0 20px 50px rgba(225, 29, 72, 0.08);
+      text-align: center;
+      position: relative;
+      transition: all 0.3s ease;
+    }
+
+    .badge {
+      display: inline-block;
+      background: var(--soft);
+      color: var(--primary);
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      margin-bottom: 16px;
+    }
+
+    h1 {
+      font-size: 26px;
+      margin-bottom: 10px;
+      color: var(--text);
+    }
+
+    p.subtitle {
+      font-size: 15px;
+      color: var(--muted);
+      line-height: 1.5;
+      margin-bottom: 24px;
+    }
+
+    .progress-bar {
+      width: 100%;
+      height: 8px;
+      background: var(--soft);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 24px;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #fb7185, #e11d48);
+      width: 0%;
+      transition: width 0.3s ease;
+    }
+
+    .question-text {
+      font-size: 20px;
+      font-weight: 600;
+      margin-bottom: 20px;
+      line-height: 1.4;
+    }
+
+    .options {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .option-btn {
+      width: 100%;
+      padding: 14px 18px;
+      border: 1.5px solid var(--border);
+      background: #fff;
+      color: var(--text);
+      border-radius: 14px;
+      font-size: 15px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      text-align: left;
+    }
+
+    .option-btn:hover {
+      border-color: var(--primary);
+      background: var(--soft);
+      transform: translateY(-1px);
+    }
+
+    .primary-btn {
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      padding: 14px 28px;
+      border-radius: 14px;
+      font-size: 16px;
+      font-weight: 600;
+      cursor: pointer;
+      width: 100%;
+      transition: background 0.2s ease, transform 0.1s ease;
+      margin-top: 12px;
+    }
+
+    .primary-btn:hover { background: var(--primary-hover); }
+    .primary-btn:active { transform: scale(0.98); }
+
+    textarea {
+      width: 100%;
+      min-height: 100px;
+      padding: 14px;
+      border: 1.5px solid var(--border);
+      border-radius: 14px;
+      font-family: inherit;
+      font-size: 15px;
+      resize: vertical;
+      margin-bottom: 12px;
+      outline: none;
+    }
+    textarea:focus { border-color: var(--primary); }
+
+    .score-circle {
+      width: 110px;
+      height: 110px;
+      border-radius: 50%;
+      background: var(--soft);
+      color: var(--primary);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 18px;
+      font-weight: 700;
+      font-size: 32px;
+      border: 3px solid var(--primary);
+    }
+
+    .hidden { display: none; }
+
+    .admin-toggle {
+      position: fixed;
+      bottom: 16px;
+      right: 16px;
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      border: 1px solid var(--border);
+      background: #fff;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+      font-size: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      opacity: 0.6;
+      transition: opacity 0.2s;
+    }
+    .admin-toggle:hover { opacity: 1; }
+
+    .result-item {
+      text-align: left;
+      background: var(--soft);
+      padding: 12px 14px;
+      border-radius: 12px;
+      margin-bottom: 10px;
+      font-size: 14px;
+      border: 1px solid var(--border);
+    }
+    .result-item strong { color: var(--primary); }
+  </style>
+</head>
+<body>
+
+  <!-- BAŞLANGIÇ EKRANI -->
+  <div class="card" id="start-screen">
+    <div class="badge">Küçük Bir Sürpriz 🤍</div>
+    <h1>Beni Ne Kadar Tanıyorsun?</h1>
+    <p class="subtitle">Hazırsan senin için hazırladığım birkaç tatlı soruyu cevapla. Bakalım kaçta kaç yapacaksın?</p>
+    <button class="primary-btn" onclick="startQuiz()">Teste Başla ✨</button>
+  </div>
+
+  <!-- SORU EKRANI -->
+  <div class="card hidden" id="quiz-screen">
+    <div class="progress-bar"><div class="progress-fill" id="progress"></div></div>
+    <div class="badge" id="question-counter">Soru 1 / 5</div>
+    <div class="question-text" id="question-text"></div>
+    <div class="options" id="options-container"></div>
+  </div>
+
+  <!-- NOT EKRANI -->
+  <div class="card hidden" id="note-screen">
+    <div class="badge">Son Adım 💌</div>
+    <h1>Bana Bir Not Bırak</h1>
+    <p class="subtitle">Test bitti! Şimdi içinden geçen herhangi bir şeyi, bir anıyı ya da küçük bir notu yazabilirsin.</p>
+    <textarea id="user-note" placeholder="Buraya yazabilirsin..."></textarea>
+    <button class="primary-btn" onclick="finishQuiz()">Sonucu Gönder 🤍</button>
+  </div>
+
+  <!-- BİTİŞ / SONUÇ EKRANI -->
+  <div class="card hidden" id="result-screen">
+    <div class="score-circle" id="score-display">5/5</div>
+    <h1 id="result-title">Harikasın!</h1>
+    <p class="subtitle" id="result-message">Cevapların kaydedildi. İyi ki varsın! 🤍</p>
+    <button class="primary-btn" onclick="location.reload()">Tekrar Çöz</button>
+  </div>
+
+  <!-- GİZLİ ADMİN PANELİ -->
+  <div class="card hidden" id="admin-screen">
+    <div class="badge">Gizli Sonuç Paneli 🔒</div>
+    <h1>Gelen Cevaplar</h1>
+    <div id="admin-results" style="margin-top: 16px; max-height: 360px; overflow-y: auto;"></div>
+    <button class="primary-btn" onclick="closeAdmin()">Geri Dön</button>
+  </div>
+
+  <button class="admin-toggle" title="Yönetici Paneli" onclick="openAdmin()">🔒</button>
+
+  <script>
+    const ADMIN_PIN = "1234";
+
+    const questions = [
+      {
+        q: "İlk tanıştığımız günü düşündüğünde aklına gelen ilk şey ne?",
+        options: ["Heyecanımız ve gülüşmelerimiz", "Ne giydiğin / nasıl göründüğün", "O günkü ortamın enerjisi", "Hepsi bir arada!"],
+        correct: 3
+      },
+      {
+        q: "Benim asla hayır diyemeyeceğim şey hangisi?",
+        options: ["Seninle baş başa kahve içmek", "Güzel bir akşam yemeği", "Sürpriz bir hafta sonu planı", "Beraber uzun uzun sohbet etmek"],
+        correct: 3
+      },
+      {
+        q: "Birlikte en çok hangi aktiviteyi yapmaktan keyif alıyorum?",
+        options: ["Film/dizi gecesi yapmak", "Yeni yerler keşfetmek", "Müzik açıp araba/yürüyüş yapmak", "Sadece yanında sessizce durmak"],
+        correct: 1
+      },
+      {
+        q: "Canım sıkıldığında beni en hızlı ne mutlu eder?",
+        options: ["Senin tek bir mesajın / sesin", "Kısa bir yürüyüşe çıkmak", "Güzel bir tatlı yemek", "Erkenden uyumak"],
+        correct: 0
+      },
+      {
+        q: "Sence ikimizi en iyi anlatan kelime hangisi?",
+        options: ["Huzur", "Eğlence", "Uyum", "Hepsi birden 🤍"],
+        correct: 3
+      }
+    ];
+
+    let current = 0;
+    let score = 0;
+    let answers = [];
+
+    function startQuiz() {
+      document.getElementById("start-screen").classList.add("hidden");
+      document.getElementById("quiz-screen").classList.remove("hidden");
+      showQuestion();
+    }
+
+    function showQuestion() {
+      const q = questions[current];
+      document.getElementById("question-counter").textContent = `Soru ${current + 1} / ${questions.length}`;
+      document.getElementById("progress").style.width = `${((current) / questions.length) * 100}%`;
+      document.getElementById("question-text").textContent = q.q;
+
+      const container = document.getElementById("options-container");
+      container.innerHTML = "";
+      q.options.forEach((opt, idx) => {
+        const btn = document.createElement("button");
+        btn.className = "option-btn";
+        btn.textContent = opt;
+        btn.onclick = () => selectAnswer(idx, opt);
+        container.appendChild(btn);
+      });
+    }
+
+    function selectAnswer(idx, text) {
+      const q = questions[current];
+      if (idx === q.correct) score++;
+      answers.push({ question: q.q, answer: text });
+      current++;
+      if (current < questions.length) {
+        showQuestion();
+      } else {
+        document.getElementById("quiz-screen").classList.add("hidden");
+        document.getElementById("note-screen").classList.remove("hidden");
+      }
+    }
+
+    function finishQuiz() {
+      const note = document.getElementById("user-note").value.trim() || "(Not bırakılmadı)";
+      const record = {
+        date: new Date().toLocaleString("tr-TR"),
+        score: `${score} / ${questions.length}`,
+        note,
+        answers
+      };
+
+      const saved = JSON.parse(localStorage.getItem("love_quiz_results") || "[]");
+      saved.unshift(record);
+      localStorage.setItem("love_quiz_results", JSON.stringify(saved));
+
+      document.getElementById("note-screen").classList.add("hidden");
+      document.getElementById("result-screen").classList.remove("hidden");
+      document.getElementById("score-display").textContent = `${score}/${questions.length}`;
+
+      if (score === questions.length) {
+        document.getElementById("result-title").textContent = "Mükemmelsin! 🤍";
+        document.getElementById("result-message").textContent = "Beni gerçekten çok iyi tanıyorsun. Tüm cevapların kaydedildi!";
+      } else if (score >= 3) {
+        document.getElementById("result-title").textContent = "Çok İyi Gidiyorsun! ✨";
+        document.getElementById("result-message").textContent = "Az kaldı, yine de kalbimde skorun hep tam puan! Cevapların kaydedildi.";
+      } else {
+        document.getElementById("result-title").textContent = "Olsun Be! 😊";
+        document.getElementById("result-message").textContent = "Birbirimizi keşfedecek daha çok güzel anımız var. Cevapların kaydedildi!";
+      }
+    }
+
+    function openAdmin() {
+      const pin = prompt("Yönetici PIN kodunu gir:");
+      if (pin !== ADMIN_PIN) {
+        if (pin !== null) alert("Hatalı PIN!");
+        return;
+      }
+      document.querySelectorAll(".card").forEach(c => c.classList.add("hidden"));
+      document.getElementById("admin-screen").classList.remove("hidden");
+      renderAdminResults();
+    }
+
+    function closeAdmin() {
+      document.getElementById("admin-screen").classList.add("hidden");
+      document.getElementById("start-screen").classList.remove("hidden");
+    }
+
+    function renderAdminResults() {
+      const saved = JSON.parse(localStorage.getItem("love_quiz_results") || "[]");
+      const container = document.getElementById("admin-results");
+      if (saved.length === 0) {
+        container.innerHTML = "<p class='subtitle'>Henüz kaydedilmiş bir cevap yok.</p>";
+        return;
+      }
+      container.innerHTML = saved.map(r => `
+        <div class="result-item">
+          <div><strong>Tarih:</strong> ${r.date}</div>
+          <div><strong>Skor:</strong> ${r.score}</div>
+          <div><strong>Not:</strong> ${r.note}</div>
+          <div style="margin-top:6px;"><strong>Cevaplar:</strong><br/>
+            ${r.answers.map(a => `• ${a.question}<br/>&nbsp;&nbsp;<em>${a.answer}</em>`).join("<br/>")}
+          </div>
+        </div>
+      `).join("");
+    }
+
+    if (window.location.hash === "#admin") {
+      openAdmin();
+    }
+  </script>
+</body>
+</html>
